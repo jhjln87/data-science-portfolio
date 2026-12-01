@@ -1,89 +1,54 @@
 ---
 layout: cv
-title: Isaac Newtons's CV
+title: John Wendt's CV
 ---
-# Isaac Newton
-Physicist, Mathematician, Cambridge professor.
+# John Wendt
+Computer & ML Engineer, Salesman.
 
 <div id="webaddress">
-<a href="isaac@applesdofall.org">isaac@applesdofall.org</a>
+<a href="jrwendt2004@gmail.com">jrwendt2004@gmail.com</a>
 | <a href="http://en.wikipedia.org/wiki/Isaac_Newton">My wikipedia page</a>
 </div>
 
 
 ## Currently
 
-Standing on the shoulders of giants
+Pursuing an bachelor's of science in Computer Engineering.
 
 ### Specialized in
 
-Laws of motion, gravitation, minting coins, disliking [Robert Hooke](http://en.wikipedia.org/wiki/Robert_Hooke)
+AI Engineering and Professional Sales.
 
 
 ### Research interests
 
-Cooling, power series, optics, alchemy, planetary motions, apples.
+Automation, simulations, pitching.
 
 
 ## Education
 
-`1654-1660`
-__The King's School, Grantham.__
+`September 2025 - now`
+__Brigham Young University-Idaho, Idaho__
 
-`June 1661 - now`
-__Trinity College, Cambridge__
-
-- Sizar
-
-`1667 - death`
-__Trinity College, Cambridge__
-
-- Fellow
-
-
-
-## Awards
-
-`2012`
-President, *Royal Society*, London, UK
-
-Associate, *French Academy of Science*, Paris, France
-
-
-
-## Publications
-
-<!-- A list is also available [online](http://scholar.google.co.uk/citations?user=LTOTl0YAAAAJ) -->
-
-### Journals
-
-`1669`
-Newton Sir I, De analysi per æquationes numero terminorum infinitas. 
-
-`1669`
-Lectiones opticæ.
-
-etc. etc. etc.
-
-### Patents
-
-`2012`
-Infinitesimal calculus for solutions to physics problems, [SMBC](http://www.techdirt.com/articles/20121011/09312820678/if-patents-had-been-around-time-newton.shtml) patent 001
+- Honor Roll
 
 
 ## Occupation
 
-`1600`
-__Royal Mint__, London
+`2027`
+__Teaching Assitant__, Brigham Young University-Idaho
 
-- Warden
-- Minted coins
+- Microprocessor Based System Design: Assembly, C, STM32 Embedded Systems
+- Circuit Analysis I: Ohm's law, Kirchoff's laws, RC/RL/RCL circuits, Phasors
 
-`1600`
-__Lucasian professor of Mathematics__, Cambridge University
+`2023-2025`
+__Missionary__, Church of Jesus Christ of Latter-day Saints
+
+- Gave pitches and meetings to help bring others closer to Christ.
+- Led a team of 15+ in efforts to further the church.
 
 
 
 <!-- ### Footer
 
-Last updated: May 2013 -->
+Last updated: Dec 2026 -->
