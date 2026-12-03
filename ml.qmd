@@ -6,5 +6,4 @@ subtitle: "My data science portfolio"
 
 ## Denver, Colorado
 
-[MarkDown Basics](https://quarto.org/docs/authoring/markdown-basics.html#links-images)
 

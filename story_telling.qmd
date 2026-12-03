@@ -7,4 +7,3 @@ subtitle: "My data science portfolio"
 ## My name throughout the past 100 years.
 
 
-[MarkDown Basics](https://quarto.org/docs/authoring/markdown-basics.html#links-images)
