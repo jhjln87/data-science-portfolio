@@ -2,7 +2,7 @@
   {
     "objectID": "story_telling.html",
     "href": "story_telling.html",
-    "title": "about me",
+    "title": "John Wendt",
     "section": "",
     "text": "MarkDown Basics",
     "crumbs": [
@@ -33,23 +33,23 @@
   {
     "objectID": "resume.html",
     "href": "resume.html",
-    "title": "Isaac Newtons’s CV",
+    "title": "John Wendt’s CV",
     "section": "",
-    "text": "Physicist, Mathematician, Cambridge professor.\n\nisaac@applesdofall.org | My wikipedia page\n\n\n\nStanding on the shoulders of giants\n\n\nLaws of motion, gravitation, minting coins, disliking Robert Hooke\n\n\n\nCooling, power series, optics, alchemy, planetary motions, apples.\n\n\n\n\n1654-1660 The King’s School, Grantham.\nJune 1661 - now Trinity College, Cambridge\n\nSizar\n\n1667 - death Trinity College, Cambridge\n\nFellow\n\n\n\n\n2012 President, Royal Society, London, UK\nAssociate, French Academy of Science, Paris, France\n\n\n\n\n\n\n1669 Newton Sir I, De analysi per æquationes numero terminorum infinitas.\n1669 Lectiones opticæ.\netc. etc. etc.\n\n\n\n2012 Infinitesimal calculus for solutions to physics problems, SMBC patent 001\n\n\n\n\n1600 Royal Mint, London\n\nWarden\nMinted coins\n\n1600 Lucasian professor of Mathematics, Cambridge University"
+    "text": "Computer & ML Engineer, Salesman.\n\njrwendt2004@gmail.com | My wikipedia page\n\n\n\nPursuing an bachelor’s of science in Computer Engineering.\n\n\nAI Engineering and Professional Sales.\n\n\n\nAutomation, simulations, pitching.\n\n\n\n\nSeptember 2025 - now Brigham Young University-Idaho, Idaho\n\nHonor Roll\n\n\n\n\n2027 Teaching Assitant, Brigham Young University-Idaho\n\nMicroprocessor Based System Design: Assembly, C, STM32 Embedded Systems\nCircuit Analysis I: Ohm’s law, Kirchoff’s laws, RC/RL/RCL circuits, Phasors\n\n2023-2025 Missionary, Church of Jesus Christ of Latter-day Saints\n\nGave pitches and meetings to help bring others closer to Christ.\nLed a team of 15+ in efforts to further the church."
   },
   {
     "objectID": "resume.html#currently",
     "href": "resume.html#currently",
-    "title": "Isaac Newtons’s CV",
+    "title": "John Wendt’s CV",
     "section": "",
-    "text": "Standing on the shoulders of giants\n\n\nLaws of motion, gravitation, minting coins, disliking Robert Hooke\n\n\n\nCooling, power series, optics, alchemy, planetary motions, apples."
+    "text": "Pursuing an bachelor’s of science in Computer Engineering.\n\n\nAI Engineering and Professional Sales.\n\n\n\nAutomation, simulations, pitching."
   },
   {
     "objectID": "resume.html#education",
     "href": "resume.html#education",
-    "title": "Isaac Newtons’s CV",
+    "title": "John Wendt’s CV",
     "section": "",
-    "text": "1654-1660 The King’s School, Grantham.\nJune 1661 - now Trinity College, Cambridge\n\nSizar\n\n1667 - death Trinity College, Cambridge\n\nFellow"
+    "text": "September 2025 - now Brigham Young University-Idaho, Idaho\n\nHonor Roll"
   },
   {
     "objectID": "resume.html#awards",
@@ -68,9 +68,9 @@
   {
     "objectID": "resume.html#occupation",
     "href": "resume.html#occupation",
-    "title": "Isaac Newtons’s CV",
+    "title": "John Wendt’s CV",
     "section": "",
-    "text": "1600 Royal Mint, London\n\nWarden\nMinted coins\n\n1600 Lucasian professor of Mathematics, Cambridge University"
+    "text": "2027 Teaching Assitant, Brigham Young University-Idaho\n\nMicroprocessor Based System Design: Assembly, C, STM32 Embedded Systems\nCircuit Analysis I: Ohm’s law, Kirchoff’s laws, RC/RL/RCL circuits, Phasors\n\n2023-2025 Missionary, Church of Jesus Christ of Latter-day Saints\n\nGave pitches and meetings to help bring others closer to Christ.\nLed a team of 15+ in efforts to further the church."
   },
   {
     "objectID": "Machine_Learning/project3.html",
@@ -97,7 +97,7 @@
   {
     "objectID": "full_stack.html",
     "href": "full_stack.html",
-    "title": "about me",
+    "title": "John Wendt",
     "section": "",
     "text": "MarkDown Basics",
     "crumbs": [
@@ -128,7 +128,7 @@
   {
     "objectID": "competition.html",
     "href": "competition.html",
-    "title": "about me",
+    "title": "John Wendt",
     "section": "",
     "text": "MarkDown Basics",
     "crumbs": [
@@ -194,7 +194,7 @@
   {
     "objectID": "cleansing.html",
     "href": "cleansing.html",
-    "title": "about me",
+    "title": "John Wendt",
     "section": "",
     "text": "MarkDown Basics",
     "crumbs": [
@@ -269,7 +269,7 @@
   {
     "objectID": "exploration.html",
     "href": "exploration.html",
-    "title": "about me",
+    "title": "John Wendt",
     "section": "",
     "text": "MarkDown Basics",
     "crumbs": [
@@ -300,14 +300,14 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "about me",
+    "title": "About Me",
     "section": "",
     "text": "MarkDown Basics"
   },
   {
     "objectID": "index.html#title-2-header",
     "href": "index.html#title-2-header",
-    "title": "about me",
+    "title": "About Me",
     "section": "",
     "text": "MarkDown Basics"
   },
@@ -325,7 +325,7 @@
   {
     "objectID": "ml.html",
     "href": "ml.html",
-    "title": "about me",
+    "title": "John Wendt",
     "section": "",
     "text": "MarkDown Basics",
     "crumbs": [
@@ -362,6 +362,84 @@
     "crumbs": [
       "Story Telling",
       "Project 3"
+    ]
+  },
+  {
+    "objectID": "story_telling.html#my-career-in-5-sentences.",
+    "href": "story_telling.html#my-career-in-5-sentences.",
+    "title": "about me",
+    "section": "",
+    "text": "My dad has done cybersecurity for 30 years, so I knew I wanted to do something with computers. I left on an LDS mission, and when I got back everyone was talking about AI. I went to college to study computer engineering, and learned everyone was saying AI would replace me. I had learned on my mission one unreplaceable skill–human connection, and had also learned that I loved being with others. Combining those two interests led to my career dream of sales engineering.\nMarkDown Basics",
+    "crumbs": [
+      "Story Telling"
+    ]
+  },
+  {
+    "objectID": "index.html#em-simulations",
+    "href": "index.html#em-simulations",
+    "title": "John Wendt",
+    "section": "E&M Simulations",
+    "text": "E&M Simulations\nMarkDown Basics"
+  },
+  {
+    "objectID": "story_telling.html#my-name-throughout-the-past-100-years.",
+    "href": "story_telling.html#my-name-throughout-the-past-100-years.",
+    "title": "John Wendt",
+    "section": "",
+    "text": "MarkDown Basics",
+    "crumbs": [
+      "Story Telling"
+    ]
+  },
+  {
+    "objectID": "full_stack.html#na",
+    "href": "full_stack.html#na",
+    "title": "John Wendt",
+    "section": "",
+    "text": "MarkDown Basics",
+    "crumbs": [
+      "Full Stack"
+    ]
+  },
+  {
+    "objectID": "competition.html#na",
+    "href": "competition.html#na",
+    "title": "John Wendt",
+    "section": "",
+    "text": "MarkDown Basics",
+    "crumbs": [
+      "Competitions",
+      "Competition"
+    ]
+  },
+  {
+    "objectID": "cleansing.html#star-wars-cleansing",
+    "href": "cleansing.html#star-wars-cleansing",
+    "title": "John Wendt",
+    "section": "",
+    "text": "MarkDown Basics",
+    "crumbs": [
+      "Data Cleansing"
+    ]
+  },
+  {
+    "objectID": "exploration.html#na",
+    "href": "exploration.html#na",
+    "title": "John Wendt",
+    "section": "",
+    "text": "MarkDown Basics",
+    "crumbs": [
+      "Data Exploration"
+    ]
+  },
+  {
+    "objectID": "ml.html#denver-colorado",
+    "href": "ml.html#denver-colorado",
+    "title": "John Wendt",
+    "section": "",
+    "text": "MarkDown Basics",
+    "crumbs": [
+      "Machine Learning"
     ]
   }
 ]
