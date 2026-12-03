@@ -4,6 +4,76 @@ subtitle: "My data science portfolio"
 # use quarto markdown to 
 ---
 
-## My name throughout the past 100 years.
+## How common was I?
 
+This chart is a comparison of two metrics. Each dot is the babies (named John) born in the same state in which I lived in at the time, and the black line is the average of all babies (named John) in the US. In order to understand, the black line must be observed first, seeing that since being born, author's name has declined in popularity. Now, looking at the colored dots, they follow similarly to how the black line is shaped. However, the dots in North Carolina are well above the black line and the remaining are well below the black line. This is likely only due to population and not any regional trends.
 
+```{python}
+import polars as pl
+import numpy as np
+from lets_plot import *
+LetsPlot.setup_html(isolated_frame=True)
+
+df = pl.read_csv("https://posit.byui.edu/content/0d43d66f-d3b7-4c43-8c36-52e3ed69e7f1/names_year_csv.csv")
+bdf = (
+  df.select("name","year","NC","NM","SD","NE","ID","Total")
+  .filter(
+    pl.col("name")=="John",
+    pl.col("year").is_between(2004, 2026)
+  )
+)
+adf = (
+  bdf.unpivot(
+    on=["NC","NM","SD","NE","ID"],
+    index=["name", "year"],
+    variable_name="State",
+    value_name="count",
+  )
+  .filter(
+    pl.col("State") == (
+        pl.when(pl.col("year").is_between(2004,2010)).then(pl.lit("NC"))
+        .when(pl.col("year").is_between(2011,2023)).then(pl.lit("NM"))
+        .when(pl.col("year") == 2023).then(pl.lit("SD"))
+        .when(pl.col("year") == 2024).then(pl.lit("NE"))
+        .when(pl.col("year") == 2025).then(pl.lit("NM"))
+        .when(pl.col("year").is_between(2026,2027)).then(pl.lit("ID"))
+    )
+  )
+  .sort(by=["year"])
+)
+bdf = (
+    bdf.with_columns(pl.col("Total")/50)
+)
+(
+    ggplot()
+    +geom_point(data=adf,mapping=aes(x="year",y="count",color="State"))
+    +geom_line(data=bdf,mapping=aes(x="year",y="Total"),color="black")
+    +scale_x_continuous(format="d")
+    +labs(
+        title="Babies names John per state vs. total average.",
+        x="Year",
+        y="How many born"
+    )
+).show()
+```
+
+## How common were Bible names?
+
+The author's name is Biblical, so it likely follows the same trend that all Biblical names follow. Below is a look at four common Biblical names. James and Michael are the top two most common Biblical names of all time, and Mary is the most common girl Biblical name of all time. It can be noted that there was an influx between the 1930s and 50s, but since the 70s have been on a steep decline in popularity. The Biblical name Noah has been added for comparison, as it is the most popular Biblical name as of late. It is noticably rising and has overtaken the other names as most popular. However, the name Noah has not been able to reach the peak popularity as did the other three. This indicates a drop in Biblical names as a whole.
+
+```{python}
+cdf = (
+  df.select("name","year","Total")
+  .filter(pl.col("name").is_in(["James","Michael","Mary","Noah"]))
+)
+cplot = (
+  ggplot(cdf,aes(x="year",y="Total",color="name"))
+  +geom_line()
+  +scale_x_continuous(format="d")
+  +labs(
+    title="Popular Christian Names",
+    x="Year",
+    y="Babies with these name"
+  )
+).show()
+```
