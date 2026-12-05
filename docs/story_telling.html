@@ -26,10 +26,45 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -78,6 +113,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 <link rel="stylesheet" href="styles.css">
@@ -356,7 +394,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#my-name-throughout-the-past-100-years." id="toc-my-name-throughout-the-past-100-years." class="nav-link active" data-scroll-target="#my-name-throughout-the-past-100-years.">My name throughout the past 100 years.</a></li>
+  <li><a href="#how-common-was-i" id="toc-how-common-was-i" class="nav-link active" data-scroll-target="#how-common-was-i">How common was I?</a></li>
+  <li><a href="#how-common-were-bible-names" id="toc-how-common-were-bible-names" class="nav-link" data-scroll-target="#how-common-were-bible-names">How common were Bible names?</a></li>
   </ul>
 </nav>
     </div>
@@ -384,9 +423,382 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="my-name-throughout-the-past-100-years." class="level2">
-<h2 class="anchored" data-anchor-id="my-name-throughout-the-past-100-years.">My name throughout the past 100 years.</h2>
-<p><a href="https://quarto.org/docs/authoring/markdown-basics.html#links-images">MarkDown Basics</a></p>
+<section id="how-common-was-i" class="level2">
+<h2 class="anchored" data-anchor-id="how-common-was-i">How common was I?</h2>
+<p>This chart is a comparison of two metrics. Each dot is the babies (named John) born in the same state in which I lived in at the time, and the black line is the average of all babies (named John) in the US. In order to understand, the black line must be observed first, seeing that since being born, author’s name has declined in popularity. Now, looking at the colored dots, they follow similarly to how the black line is shaped. However, the dots in North Carolina are well above the black line and the remaining are well below the black line. This is likely only due to population and not any regional trends.</p>
+<div id="2a5e4c15" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> lets_plot <span class="im">import</span> <span class="op">*</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>LetsPlot.setup_html(isolated_frame<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pl.read_csv(<span class="st">"https://posit.byui.edu/content/0d43d66f-d3b7-4c43-8c36-52e3ed69e7f1/names_year_csv.csv"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>bdf <span class="op">=</span> (</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  df.select(<span class="st">"name"</span>,<span class="st">"year"</span>,<span class="st">"NC"</span>,<span class="st">"NM"</span>,<span class="st">"SD"</span>,<span class="st">"NE"</span>,<span class="st">"ID"</span>,<span class="st">"Total"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  .<span class="bu">filter</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    pl.col(<span class="st">"name"</span>)<span class="op">==</span><span class="st">"John"</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    pl.col(<span class="st">"year"</span>).is_between(<span class="dv">2004</span>, <span class="dv">2026</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>adf <span class="op">=</span> (</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  bdf.unpivot(</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    on<span class="op">=</span>[<span class="st">"NC"</span>,<span class="st">"NM"</span>,<span class="st">"SD"</span>,<span class="st">"NE"</span>,<span class="st">"ID"</span>],</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    index<span class="op">=</span>[<span class="st">"name"</span>, <span class="st">"year"</span>],</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    variable_name<span class="op">=</span><span class="st">"State"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    value_name<span class="op">=</span><span class="st">"count"</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  .<span class="bu">filter</span>(</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    pl.col(<span class="st">"State"</span>) <span class="op">==</span> (</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        pl.when(pl.col(<span class="st">"year"</span>).is_between(<span class="dv">2004</span>,<span class="dv">2010</span>)).then(pl.lit(<span class="st">"NC"</span>))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        .when(pl.col(<span class="st">"year"</span>).is_between(<span class="dv">2011</span>,<span class="dv">2023</span>)).then(pl.lit(<span class="st">"NM"</span>))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        .when(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2023</span>).then(pl.lit(<span class="st">"SD"</span>))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        .when(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2024</span>).then(pl.lit(<span class="st">"NE"</span>))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        .when(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2025</span>).then(pl.lit(<span class="st">"NM"</span>))</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        .when(pl.col(<span class="st">"year"</span>).is_between(<span class="dv">2026</span>,<span class="dv">2027</span>)).then(pl.lit(<span class="st">"ID"</span>))</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  .sort(by<span class="op">=</span>[<span class="st">"year"</span>])</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>bdf <span class="op">=</span> (</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    bdf.with_columns(pl.col(<span class="st">"Total"</span>)<span class="op">/</span><span class="dv">50</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    ggplot()</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span>geom_point(data<span class="op">=</span>adf,mapping<span class="op">=</span>aes(x<span class="op">=</span><span class="st">"year"</span>,y<span class="op">=</span><span class="st">"count"</span>,color<span class="op">=</span><span class="st">"State"</span>))</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span>geom_line(data<span class="op">=</span>bdf,mapping<span class="op">=</span>aes(x<span class="op">=</span><span class="st">"year"</span>,y<span class="op">=</span><span class="st">"Total"</span>),color<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span>scale_x_continuous(<span class="bu">format</span><span class="op">=</span><span class="st">"d"</span>)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span>labs(</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        title<span class="op">=</span><span class="st">"Babies names John per state vs. total average."</span>,</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        x<span class="op">=</span><span class="st">"Year"</span>,</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        y<span class="op">=</span><span class="st">"How many born"</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>).show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+
+   
+       <meta charset="UTF-8">
+       <style> html, body { margin: 0; padding: 0; } </style>
+       <script type="text/javascript" data-lets-plot-script="library" src="https://cdn.jsdelivr.net/gh/JetBrains/lets-plot@v4.11.0/js-package/distr/lets-plot.min.js"></script>
+   
+   
+          <div id="YTtz7s"></div>
+   <script type="text/javascript" data-lets-plot-script="plot">
+   
+   (function() {
+   // ----------
+   
+   const forceImmediateRender = false;
+   const responsive = false;
+   
+   let sizing = {
+       width_mode: "MIN",
+       height_mode: "SCALED",
+       width: null, 
+       height: null 
+   };
+   
+   const preferredWidth = document.body.dataset.letsPlotPreferredWidth;
+   if (preferredWidth !== undefined) {
+       sizing = {
+           width_mode: 'FIXED',
+           height_mode: 'SCALED',
+           width: parseFloat(preferredWidth)
+       };
+   }
+   
+   const containerDiv = document.getElementById("YTtz7s");
+   let fig = null;
+   
+   function renderPlot() {
+       if (fig === null) {
+           const plotSpec = {
+"mapping":{
+},
+"data_meta":{
+},
+"ggtitle":{
+"text":"Babies names John per state vs. total average."
+},
+"guides":{
+"x":{
+"title":"Year"
+},
+"y":{
+"title":"How many born"
+}
+},
+"kind":"plot",
+"scales":[{
+"aesthetic":"x",
+"format":"d"
+}],
+"layers":[{
+"geom":"point",
+"data":{
+"year":[2004.0,2005.0,2006.0,2007.0,2008.0,2009.0,2010.0,2011.0,2012.0,2013.0,2014.0,2015.0,2016.0,2017.0,2018.0,2019.0,2020.0,2021.0,2022.0,2023.0,2024.0],
+"State":["NC","NC","NC","NC","NC","NC","NC","NM","NM","NM","NM","NM","NM","NM","NM","NM","NM","NM","NM","NM","NE"],
+"count":[564.0,531.0,551.0,524.0,458.0,414.0,420.0,50.0,45.0,44.0,37.0,43.0,47.0,32.0,26.0,28.0,39.0,23.0,23.0,21.0,40.0]
+},
+"mapping":{
+"x":"year",
+"y":"count",
+"color":"State"
+},
+"data_meta":{
+"series_annotations":[{
+"type":"str",
+"column":"name"
+},{
+"type":"int",
+"column":"year"
+},{
+"type":"str",
+"column":"State"
+},{
+"type":"int",
+"column":"count"
+}]
+}
+},{
+"geom":"line",
+"data":{
+"year":[2004.0,2005.0,2006.0,2007.0,2008.0,2009.0,2010.0,2011.0,2012.0,2013.0,2014.0,2015.0,2016.0,2017.0,2018.0,2019.0,2020.0,2021.0,2022.0,2023.0,2024.0],
+"Total":[330.34000000000003,316.12,303.66,288.8,266.7,242.66,231.34,221.3,212.70000000000002,214.72,213.98000000000002,208.42000000000002,201.1,190.6,183.96,177.14000000000001,165.24,163.64000000000001,159.86,155.86,160.94]
+},
+"mapping":{
+"x":"year",
+"y":"Total"
+},
+"data_meta":{
+"series_annotations":[{
+"type":"str",
+"column":"name"
+},{
+"type":"int",
+"column":"year"
+},{
+"type":"int",
+"column":"NC"
+},{
+"type":"int",
+"column":"NM"
+},{
+"type":"int",
+"column":"SD"
+},{
+"type":"int",
+"column":"NE"
+},{
+"type":"int",
+"column":"ID"
+},{
+"type":"float",
+"column":"Total"
+}]
+},
+"color":"black"
+}],
+"metainfo_list":[],
+"spec_id":"1"
+};
+           fig = LetsPlot.buildPlotFromProcessedSpecs(plotSpec, containerDiv, sizing);
+       } else {
+           fig.updateView({});
+       }
+   }
+   
+   const renderImmediately = 
+       forceImmediateRender || (
+           sizing.width_mode === 'FIXED' && 
+           (sizing.height_mode === 'FIXED' || sizing.height_mode === 'SCALED')
+       );
+   
+   if (renderImmediately) {
+       renderPlot();
+   }
+   
+   if (!renderImmediately || responsive) {
+       // Set up observer for initial sizing or continuous monitoring
+       var observer = new ResizeObserver(function(entries) {
+           for (let entry of entries) {
+               if (entry.contentBoxSize && 
+                   entry.contentBoxSize[0].inlineSize > 0) {
+                   if (!responsive && observer) {
+                       observer.disconnect();
+                       observer = null;
+                   }
+                   renderPlot();
+                   if (!responsive) {
+                       break;
+                   }
+               }
+           }
+       });
+       
+       observer.observe(containerDiv);
+   }
+   
+   // ----------
+   })();
+   
+   </script>
+   
+
+</div>
+</div>
+</section>
+<section id="how-common-were-bible-names" class="level2">
+<h2 class="anchored" data-anchor-id="how-common-were-bible-names">How common were Bible names?</h2>
+<p>The author’s name is Biblical, so it likely follows the same trend that all Biblical names follow. Below is a look at four common Biblical names. James and Michael are the top two most common Biblical names of all time, and Mary is the most common girl Biblical name of all time. It can be noted that there was an influx between the 1930s and 50s, but since the 70s have been on a steep decline in popularity. The Biblical name Noah has been added for comparison, as it is the most popular Biblical name as of late. It is noticably rising and has overtaken the other names as most popular. However, the name Noah has not been able to reach the peak popularity as did the other three. This indicates a drop in Biblical names as a whole.</p>
+<div id="21b866f5" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cdf <span class="op">=</span> (</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  df.select(<span class="st">"name"</span>,<span class="st">"year"</span>,<span class="st">"Total"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  .<span class="bu">filter</span>(pl.col(<span class="st">"name"</span>).is_in([<span class="st">"James"</span>,<span class="st">"Michael"</span>,<span class="st">"Mary"</span>,<span class="st">"Noah"</span>]))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>cplot <span class="op">=</span> (</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  ggplot(cdf,aes(x<span class="op">=</span><span class="st">"year"</span>,y<span class="op">=</span><span class="st">"Total"</span>,color<span class="op">=</span><span class="st">"name"</span>))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">+</span>geom_line()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">+</span>scale_x_continuous(<span class="bu">format</span><span class="op">=</span><span class="st">"d"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">+</span>labs(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Popular Christian Names"</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">"Year"</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">"Babies with these name"</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>).show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+
+   
+       <meta charset="UTF-8">
+       <style> html, body { margin: 0; padding: 0; } </style>
+       <script type="text/javascript" data-lets-plot-script="library" src="https://cdn.jsdelivr.net/gh/JetBrains/lets-plot@v4.11.0/js-package/distr/lets-plot.min.js"></script>
+   
+   
+          <div id="BRlo9O"></div>
+   <script type="text/javascript" data-lets-plot-script="plot">
+   
+   (function() {
+   // ----------
+   
+   const forceImmediateRender = false;
+   const responsive = false;
+   
+   let sizing = {
+       width_mode: "MIN",
+       height_mode: "SCALED",
+       width: null, 
+       height: null 
+   };
+   
+   const preferredWidth = document.body.dataset.letsPlotPreferredWidth;
+   if (preferredWidth !== undefined) {
+       sizing = {
+           width_mode: 'FIXED',
+           height_mode: 'SCALED',
+           width: parseFloat(preferredWidth)
+       };
+   }
+   
+   const containerDiv = document.getElementById("BRlo9O");
+   let fig = null;
+   
+   function renderPlot() {
+       if (fig === null) {
+           const plotSpec = {
+"data":{
+"name":["James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","James","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Mary","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Michael","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah","Noah"],
+"year":[1910.0,1911.0,1912.0,1913.0,1914.0,1915.0,1916.0,1917.0,1918.0,1919.0,1920.0,1921.0,1922.0,1923.0,1924.0,1925.0,1926.0,1927.0,1928.0,1929.0,1930.0,1931.0,1932.0,1933.0,1934.0,1935.0,1936.0,1937.0,1938.0,1939.0,1940.0,1941.0,1942.0,1943.0,1944.0,1945.0,1946.0,1947.0,1948.0,1949.0,1950.0,1951.0,1952.0,1953.0,1954.0,1955.0,1956.0,1957.0,1958.0,1959.0,1960.0,1961.0,1962.0,1963.0,1964.0,1965.0,1966.0,1967.0,1968.0,1969.0,1970.0,1971.0,1972.0,1973.0,1974.0,1975.0,1976.0,1977.0,1978.0,1979.0,1980.0,1981.0,1982.0,1983.0,1984.0,1985.0,1986.0,1987.0,1988.0,1989.0,1990.0,1991.0,1992.0,1993.0,1994.0,1995.0,1996.0,1997.0,1998.0,1999.0,2000.0,2001.0,2002.0,2003.0,2004.0,2005.0,2006.0,2007.0,2008.0,2009.0,2010.0,2011.0,2012.0,2013.0,2014.0,2015.0,2016.0,2017.0,2018.0,2019.0,2020.0,2021.0,2022.0,2023.0,2024.0,1910.0,1911.0,1912.0,1913.0,1914.0,1915.0,1916.0,1917.0,1918.0,1919.0,1920.0,1921.0,1922.0,1923.0,1924.0,1925.0,1926.0,1927.0,1928.0,1929.0,1930.0,1931.0,1932.0,1933.0,1934.0,1935.0,1936.0,1937.0,1938.0,1939.0,1940.0,1941.0,1942.0,1943.0,1944.0,1945.0,1946.0,1947.0,1948.0,1949.0,1950.0,1951.0,1952.0,1953.0,1954.0,1955.0,1956.0,1957.0,1958.0,1959.0,1960.0,1961.0,1962.0,1963.0,1964.0,1965.0,1966.0,1967.0,1968.0,1969.0,1970.0,1971.0,1972.0,1973.0,1974.0,1975.0,1976.0,1977.0,1978.0,1979.0,1980.0,1981.0,1982.0,1983.0,1984.0,1985.0,1986.0,1987.0,1988.0,1989.0,1990.0,1991.0,1992.0,1993.0,1994.0,1995.0,1996.0,1997.0,1998.0,1999.0,2000.0,2001.0,2002.0,2003.0,2004.0,2005.0,2006.0,2007.0,2008.0,2009.0,2010.0,2011.0,2012.0,2013.0,2014.0,2015.0,2016.0,2017.0,2018.0,2019.0,2020.0,2021.0,2022.0,2023.0,2024.0,1910.0,1911.0,1912.0,1913.0,1914.0,1915.0,1916.0,1917.0,1918.0,1919.0,1920.0,1921.0,1922.0,1923.0,1924.0,1925.0,1926.0,1927.0,1928.0,1929.0,1930.0,1931.0,1932.0,1933.0,1934.0,1935.0,1936.0,1937.0,1938.0,1939.0,1940.0,1941.0,1942.0,1943.0,1944.0,1945.0,1946.0,1947.0,1948.0,1949.0,1950.0,1951.0,1952.0,1953.0,1954.0,1955.0,1956.0,1957.0,1958.0,1959.0,1960.0,1961.0,1962.0,1963.0,1964.0,1965.0,1966.0,1967.0,1968.0,1969.0,1970.0,1971.0,1972.0,1973.0,1974.0,1975.0,1976.0,1977.0,1978.0,1979.0,1980.0,1981.0,1982.0,1983.0,1984.0,1985.0,1986.0,1987.0,1988.0,1989.0,1990.0,1991.0,1992.0,1993.0,1994.0,1995.0,1996.0,1997.0,1998.0,1999.0,2000.0,2001.0,2002.0,2003.0,2004.0,2005.0,2006.0,2007.0,2008.0,2009.0,2010.0,2011.0,2012.0,2013.0,2014.0,2015.0,2016.0,2017.0,2018.0,2019.0,2020.0,2021.0,2022.0,2023.0,2024.0,1910.0,1911.0,1912.0,1913.0,1914.0,1915.0,1916.0,1917.0,1918.0,1919.0,1920.0,1921.0,1922.0,1923.0,1924.0,1925.0,1926.0,1927.0,1928.0,1929.0,1930.0,1931.0,1932.0,1933.0,1934.0,1935.0,1936.0,1937.0,1938.0,1939.0,1940.0,1941.0,1942.0,1943.0,1944.0,1945.0,1946.0,1947.0,1948.0,1949.0,1950.0,1951.0,1952.0,1953.0,1954.0,1955.0,1956.0,1957.0,1958.0,1959.0,1960.0,1961.0,1962.0,1963.0,1964.0,1965.0,1966.0,1967.0,1968.0,1969.0,1970.0,1971.0,1972.0,1973.0,1974.0,1975.0,1976.0,1977.0,1978.0,1979.0,1980.0,1981.0,1982.0,1983.0,1984.0,1985.0,1986.0,1987.0,1988.0,1989.0,1990.0,1991.0,1992.0,1993.0,1994.0,1995.0,1996.0,1997.0,1998.0,1999.0,2000.0,2001.0,2002.0,2003.0,2004.0,2005.0,2006.0,2007.0,2008.0,2009.0,2010.0,2011.0,2012.0,2013.0,2014.0,2015.0,2016.0,2017.0,2018.0,2019.0,2020.0,2021.0,2022.0,2023.0,2024.0],
+"Total":[9202.0,9981.0,17683.0,20881.0,26325.0,33886.0,35701.0,37470.0,42290.0,42554.0,48123.0,49942.0,50014.0,50712.0,53195.0,53013.0,53529.0,54032.0,53140.0,52497.0,54354.0,51523.0,52226.0,51374.0,54492.0,55203.0,54876.0,56786.0,59336.0,59878.0,62706.0,66967.0,77424.0,80518.0,77156.0,74672.0,87640.0,94969.0,88814.0,87066.0,86443.0,87465.0,87294.0,86278.0,86491.0,84391.0,85123.0,84592.0,78976.0,78880.0,77060.0,76194.0,72765.0,71561.0,73316.0,67952.0,65424.0,61958.0,60921.0,60178.0,62052.0,54855.0,47323.0,43105.0,41524.0,39784.0,38504.0,40273.0,40139.0,39571.0,39533.0,38517.0,39144.0,36582.0,36044.0,36104.0,34285.0,32861.0,32720.0,32840.0,32428.0,30568.0,28534.0,26289.0,24812.0,22752.0,21170.0,20418.0,19695.0,18560.0,17991.0,17080.0,16968.0,16895.0,16539.0,16145.0,16259.0,15973.0,15193.0,14226.0,13898.0,13272.0,13456.0,13595.0,14467.0,14873.0,14930.0,14381.0,13654.0,13217.0,12403.0,12487.0,12142.0,11746.0,11809.0,22907.0,24450.0,32377.0,36727.0,45432.0,58293.0,61553.0,64392.0,67485.0,65945.0,71143.0,74134.0,72317.0,71803.0,73714.0,70800.0,68067.0,70879.0,67146.0,63804.0,64446.0,60592.0,60165.0,55798.0,57189.0,55322.0,54639.0,55886.0,56467.0,55138.0,56470.0,58317.0,63490.0,66397.0,62677.0,59426.0,67603.0,71830.0,68702.0,66993.0,65550.0,65815.0,65728.0,64495.0,68123.0,63266.0,61834.0,61226.0,55942.0,54625.0,51570.0,47801.0,43607.0,41626.0,41075.0,34354.0,28933.0,25382.0,21771.0,19906.0,19245.0,16731.0,13773.0,12323.0,11746.0,10994.0,10326.0,10664.0,10057.0,10575.0,11487.0,11055.0,10867.0,9908.0,9303.0,9262.0,8520.0,8424.0,8529.0,8692.0,8684.0,8773.0,8463.0,8123.0,7752.0,7458.0,6967.0,6646.0,6476.0,6388.0,6221.0,5759.0,5482.0,5036.0,4848.0,4471.0,4100.0,3685.0,3508.0,3170.0,2874.0,2694.0,2572.0,2655.0,2633.0,2632.0,2507.0,2414.0,2350.0,2228.0,2215.0,2090.0,2098.0,2065.0,2185.0,795.0,1114.0,2068.0,2566.0,3314.0,4043.0,4181.0,4256.0,4259.0,3896.0,3982.0,4178.0,3994.0,3902.0,3868.0,3759.0,3470.0,3588.0,3587.0,3444.0,3525.0,3473.0,3592.0,3535.0,4099.0,4896.0,5797.0,7110.0,9102.0,10864.0,13268.0,15976.0,21808.0,24880.0,26829.0,29988.0,41303.0,50610.0,52679.0,60173.0,65247.0,72910.0,79165.0,84366.0,88708.0,88553.0,90866.0,92972.0,90844.0,85529.0,84411.0,87233.0,85364.0,84087.0,82870.0,81300.0,80278.0,82728.0,82407.0,85576.0,85684.0,78014.0,71803.0,68212.0,68025.0,68942.0,67401.0,68105.0,67644.0,68250.0,69187.0,69210.0,68756.0,68541.0,68201.0,65428.0,64789.0,64162.0,64602.0,65717.0,65535.0,61002.0,54613.0,49722.0,44599.0,41512.0,38463.0,37637.0,36697.0,33990.0,32099.0,29721.0,28303.0,27175.0,25583.0,23836.0,22679.0,22031.0,20661.0,18965.0,17381.0,16822.0,16209.0,15540.0,15501.0,14507.0,14145.0,12723.0,11750.0,10614.0,9804.0,9136.0,8888.0,8416.0,8189.0,44.0,40.0,88.0,109.0,150.0,155.0,209.0,180.0,222.0,220.0,222.0,224.0,210.0,235.0,217.0,185.0,210.0,203.0,145.0,182.0,167.0,159.0,138.0,148.0,119.0,147.0,112.0,105.0,116.0,104.0,117.0,117.0,137.0,121.0,137.0,96.0,84.0,132.0,116.0,119.0,126.0,125.0,98.0,130.0,86.0,87.0,100.0,105.0,103.0,108.0,88.0,83.0,90.0,77.0,98.0,78.0,110.0,104.0,115.0,196.0,280.0,427.0,376.0,451.0,510.0,538.0,495.0,655.0,665.0,884.0,898.0,1390.0,1817.0,1531.0,1220.0,1094.0,1024.0,970.0,1044.0,1233.0,1295.0,1302.0,1407.0,1497.0,2073.0,3821.0,7189.0,9289.0,13425.0,14946.0,14290.0,13493.0,12085.0,11864.0,11963.0,13924.0,16359.0,16640.0,15822.0,17293.0,16508.0,16909.0,17405.0,18318.0,19392.0,19755.0,19272.0,18623.0,18554.0,19327.0,18719.0,19284.0,19181.0,19514.0,20837.0]
+},
+"mapping":{
+"x":"year",
+"y":"Total",
+"color":"name"
+},
+"data_meta":{
+"series_annotations":[{
+"type":"str",
+"column":"name"
+},{
+"type":"int",
+"column":"year"
+},{
+"type":"int",
+"column":"Total"
+}]
+},
+"ggtitle":{
+"text":"Popular Christian Names"
+},
+"guides":{
+"x":{
+"title":"Year"
+},
+"y":{
+"title":"Babies with these name"
+}
+},
+"kind":"plot",
+"scales":[{
+"aesthetic":"x",
+"format":"d"
+}],
+"layers":[{
+"geom":"line",
+"mapping":{
+},
+"data_meta":{
+},
+"data":{
+}
+}],
+"metainfo_list":[],
+"spec_id":"2"
+};
+           fig = LetsPlot.buildPlotFromProcessedSpecs(plotSpec, containerDiv, sizing);
+       } else {
+           fig.updateView({});
+       }
+   }
+   
+   const renderImmediately = 
+       forceImmediateRender || (
+           sizing.width_mode === 'FIXED' && 
+           (sizing.height_mode === 'FIXED' || sizing.height_mode === 'SCALED')
+       );
+   
+   if (renderImmediately) {
+       renderPlot();
+   }
+   
+   if (!renderImmediately || responsive) {
+       // Set up observer for initial sizing or continuous monitoring
+       var observer = new ResizeObserver(function(entries) {
+           for (let entry of entries) {
+               if (entry.contentBoxSize && 
+                   entry.contentBoxSize[0].inlineSize > 0) {
+                   if (!responsive && observer) {
+                       observer.disconnect();
+                       observer = null;
+                   }
+                   renderPlot();
+                   if (!responsive) {
+                       break;
+                   }
+               }
+           }
+       });
+       
+       observer.observe(containerDiv);
+   }
+   
+   // ----------
+   })();
+   
+   </script>
+   
+
+</div>
+</div>
 
 
 </section>

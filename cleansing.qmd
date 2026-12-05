@@ -4,8 +4,71 @@ subtitle: "My data science portfolio"
 # use quarto markdown to 
 ---
 
-## Star Wars Cleansing
-
+## Airport Data Cleansing
+Given the data set:
 ```{python}
-
+import polars as pl
+import polars.selectors as cs
+import requests
+import io
+import numpy as np
+from lets_plot import *
+LetsPlot.setup_html(isolated_frame=True)
+url = "https://raw.githubusercontent.com/byuidatascience/data4missing/master/data-raw/flights_missing/flights_missing.json"
+response = requests.get(url)
+df = pl.read_json(io.BytesIO(response.content))
+df.head(3)
 ```
+It can be noticed that some values in this data set can not be used well, such as N/A in various columns, the 1500+ indicating minimal effort data keeping, or the -999 possibly meaning unknown. In order to use this data set, it must be cleansed.
+```{python}
+adf = (
+  df.with_columns(
+    cs.starts_with("num_of", "minutes")
+      .cast(pl.String)
+      .replace({"-999": None, "1500+": None, "n/a": None})
+      .cast(pl.Float64),
+    pl.col("month").replace({"n/a": None})
+  )
+)
+adf.head(3)
+```
+Notice how all of those values have been replaced with nulls. It cannot be reasonably deducted what the actual values of "-999" and "1500+" were, so they have been replaced with nulls along with the N/A values. The rows with nulls can be removed, however this includes nearly 80% of the data set so it is highly recommended to keep the values.
+```{python}
+bdf = (
+    adf.with_columns(
+        pl.col("airport_name").replace({"":"Dulles, VA: Washington Dulles International"}),
+        pl.col("month").str.replace("Febuary","February"),
+        pl.col("airport_code").str.strip_chars()
+    )
+)
+bdf.head(3)
+```
+
+Some basic replacement has been done (replacing nulls in airport_name, misspellings in month, any whitespace in airport_code). Any null values in num of may be able to be inferred by the num_of total column, so that will be the final cleansing act.
+```{python}
+delay_parts = [
+    "num_of_delays_carrier",
+    "num_of_delays_weather",
+    "num_of_delays_nas",
+    "num_of_delays_security",
+    "num_of_delays_late_aircraft",
+]
+all_delay_cols = ["num_of_delays_total"] + delay_parts
+one_null_mask = pl.sum_horizontal(pl.col(all_delay_cols).is_null()) == 1
+
+cdf = bdf.with_columns(
+    pl.when(one_null_mask & pl.col("num_of_delays_total").is_null())
+      .then(pl.sum_horizontal(delay_parts))
+      .otherwise(pl.col("num_of_delays_total"))
+      .alias("num_of_delays_total"),
+    *[
+        pl.when(one_null_mask & pl.col(col).is_null())
+          .then(pl.col("num_of_delays_total") - pl.sum_horizontal(delay_parts))
+          .otherwise(pl.col(col))
+          .alias(col)
+        for col in delay_parts
+    ]
+)
+cdf.head(3)
+```
+This has seemed to only fix two rows, however this makes the dataset just a bit better to use. The cleansing has been finished.
