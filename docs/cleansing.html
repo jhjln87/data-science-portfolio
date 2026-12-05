@@ -115,10 +115,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
-
-
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
-
 
 
 <link rel="stylesheet" href="styles.css">
@@ -428,7 +425,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="airport-data-cleansing" class="level2">
 <h2 class="anchored" data-anchor-id="airport-data-cleansing">Airport Data Cleansing</h2>
 <p>Given the data set:</p>
-<div id="3bd3f68d" class="cell" data-execution_count="1">
+<div id="423b67a5" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars.selectors <span class="im">as</span> cs</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
@@ -554,7 +551,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>It can be noticed that some values in this data set can not be used well, such as N/A in various columns, the 1500+ indicating minimal effort data keeping, or the -999 possibly meaning unknown. In order to use this data set, it must be cleansed.</p>
-<div id="30501733" class="cell" data-execution_count="2">
+<div id="370e7c7a" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>adf <span class="op">=</span> (</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  df.with_columns(</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    cs.starts_with(<span class="st">"num_of"</span>, <span class="st">"minutes"</span>)</span>
@@ -679,7 +676,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Notice how all of those values have been replaced with nulls. It cannot be reasonably deducted what the actual values of “-999” and “1500+” were, so they have been replaced with nulls along with the N/A values. The rows with nulls can be removed, however this includes nearly 80% of the data set so it is highly recommended to keep the values.</p>
-<div id="de6236e9" class="cell" data-execution_count="3">
+<div id="7cf71c37" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>bdf <span class="op">=</span> (</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    adf.with_columns(</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        pl.col(<span class="st">"airport_name"</span>).replace({<span class="st">""</span>:<span class="st">"Dulles, VA: Washington Dulles International"</span>}),</span>
@@ -802,7 +799,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Some basic replacement has been done (replacing nulls in airport_name, misspellings in month, any whitespace in airport_code). Any null values in num of may be able to be inferred by the num_of total column, so that will be the final cleansing act.</p>
-<div id="d0b09476" class="cell" data-execution_count="4">
+<div id="e4e22adf" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>delay_parts <span class="op">=</span> [</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"num_of_delays_carrier"</span>,</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"num_of_delays_weather"</span>,</span>
@@ -940,7 +937,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>This has seemed to only fix two rows, however this makes the dataset just a bit better to use.</p>
+<p>This has seemed to only fix two rows, however this makes the dataset just a bit better to use. The cleansing has been finished.</p>
 
 
 </section>

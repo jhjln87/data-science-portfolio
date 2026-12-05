@@ -5,5 +5,62 @@ subtitle: "My data science portfolio"
 ---
 
 ## Denver, Colorado
+```{python}
+import polars as pl
+import numpy as np
+from lets_plot import *
+from sklearn.model_selection import train_test_split
+from sklearn import metrics
+LetsPlot.setup_html(isolated_frame=True)
+df = pl.read_csv("dwellings_ml.csv")
 
+X_train, X_test, y_train, y_test = train_test_split(
+    df.select(pl.exclude("before1980","yrbuilt","syear","parcel")),
+    df["before1980"],
+    test_size=0.09,
+    random_state=0
+)
+```
+First, set up the data to be fed into the models. We can then train different models on the data.
+```{python}
+from sklearn.ensemble import RandomForestClassifier
+import xgboost as xgb
+from sklearn.naive_bayes import GaussianNB
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.metrics import accuracy_score
 
+mfor = RandomForestClassifier(n_estimators=100,max_depth=15,random_state=0)
+mfor.fit(X_train, y_train)
+prefor = mfor.predict(X_test)
+mXgb = xgb.XGBClassifier(n_estimators=100,learning_rate=0.1,max_depth=15,random_state=0)
+mXgb.fit(X_train, y_train)
+preXgb = mXgb.predict(X_test)
+mNB = GaussianNB()
+mNB.fit(X_train, y_train)
+preNB = mNB.predict(X_test)
+mGrad = GradientBoostingClassifier(n_estimators=100,learning_rate=0.1,max_depth=15,random_state=0)
+mGrad.fit(X_train, y_train)
+pGrad = mGrad.predict(X_test)
+```
+
+We can then evaluate the models to see which are most effective. The table below is the accuracy of each model, while the remaining tables contain more information.
+```{python}
+from sklearn.metrics import classification_report
+import warnings
+warnings.filterwarnings('ignore', category=UserWarning)
+bdf = pl.DataFrame({
+  "Models": ["Random Forest","XGBoost","Naive Bayes","Gradient Boosting"],
+  "Accuracy":[accuracy_score(y_test,prefor),accuracy_score(y_test,preXgb),accuracy_score(y_test,preNB),accuracy_score(y_test,pGrad)]
+})
+bdf = (
+  bdf.sort(by=["Accuracy"],descending=True)
+)
+bdf.show()
+for name, m in ({
+    "XGBoost": preXgb,
+    "Gradient Boosting": pGrad,
+    "Random Forest": prefor,
+    "Naive Bayes": preNB
+}).items():
+  print(f"Classification report for {name}\n{classification_report(y_test,m)}\n\n")
+```
