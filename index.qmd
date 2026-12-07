@@ -6,5 +6,284 @@ subtitle: "My data science portfolio"
 
 ## My Best: Cleansing and ML
 
-## E&M Simulations
+Given the first data set, it becomes cleansed and prepared for ML, as seen in the second data set.
 
+```{python}
+import polars as pl 
+import numpy as np
+from lets_plot import *
+import polars.selectors as cs
+LetsPlot.setup_html(isolated_frame=True)
+data_url = "https://byuidatascience.github.io/DS250-Course-Polars/Data/StarWars_with_emails.csv"
+a = pl.Series(pl.read_csv(data_url, skip_rows = 10, n_rows=1, has_header=False, encoding = 'utf8-lossy').row(0))
+a[2] = "seen_any" #simply overwrite the value at index 2
+a = (
+  a.str.replace(r".+seen.+", "seen_")
+   .str.replace(r".+rank.+", "rank_")
+   .str.replace(r"(.+favorably.+)", "fav_")
+   .fill_null(strategy = "forward")
+   .str.replace("\uFFFD+", "")
+   .str.strip_chars()
+   .str.to_lowercase()
+   .str.replace_all(" ", "_")
+   .str.replace(r"location(.+)", "location")
+)
+a[3] = "star_wars_fan"
+a[30] = "who_shot_first"
+a[31] = "know_expanded_universe"
+a[32] = "expanded_universe_fan"
+a[33] = "star_trek_fan"
+b = pl.Series(pl.read_csv(data_url, skip_rows = 11, n_rows=1, has_header=False, encoding = 'utf8-lossy').row(0))
+b = (
+  b.str.replace(r"Star Wars: (Episode \w+) .+", "${1}")
+   .str.replace("Response", "")
+   .str.replace_all(" ", "_")
+   .fill_null("")
+   .str.strip_chars()
+)
+new_names = (a + b).to_list()
+df = pl.read_csv(data_url, skip_rows=12, has_header=False, new_columns = new_names )
+df.show()
+
+yesnomap = {None:0,"No":0,"Yes":1}
+favorabilitymap = {None:0,"Unfamiliar (N/A)":0,"Very unfavorably":1,"Somewhat unfavorably":2,"Neither favorably nor unfavorably (neutral)":3,"Somewhat favorably":4,"Very favorably":5}
+edumap = {None:0,"Less than high school degree":1,"High school degree":2,"Some college or Associate degree":3,"Bachelor degree":4,"Graduate degree":5}
+cdf = (
+  df.filter(pl.any_horizontal(cs.starts_with("seen_Episode_").is_not_null()))
+  .drop_nulls(subset=["age"]+[f"rank_Episode_{r}" for r in ["I","II","III","IV","V","VI"]])
+  .with_columns(
+    pl.col("star_wars_fan","know_expanded_universe","expanded_universe_fan","star_trek_fan").replace(yesnomap).cast(pl.Int8),
+    cs.starts_with("seen_Episode").is_not_null().cast(pl.Int8),
+    cs.starts_with("rank_Episode").cast(pl.Int8),
+    pl.col("fav_Han_Solo","fav_Luke_Skywalker","fav_Princess_Leia_Organa","fav_Anakin_Skywalker","fav_Obi_Wan_Kenobi","fav_Emperor_Palpatine","fav_Darth_Vader","fav_Lando_Calrissian","fav_Boba_Fett","fav_C-3P0","fav_R2_D2","fav_Jar_Jar_Binks","fav_Padme_Amidala","fav_Yoda").replace(favorabilitymap).cast(pl.Int8),
+    pl.col("age").str.extract_all(r"\d+").cast(pl.List(pl.Float64)).list.mean().cast(pl.Float16),
+    pl.col("household_income").fill_null(0).str.replace_all(",","").str.extract_all(r"\d+").cast(pl.List(pl.Float64)).list.mean().round().cast(pl.Int32),
+    pl.col("education").replace(edumap).cast(pl.Int8),
+  )
+  .drop("seen_any")
+)
+
+from sklearn.preprocessing import OneHotEncoder
+performOn = ["who_shot_first","gender","location"]
+ohe = OneHotEncoder(sparse_output=False, handle_unknown='ignore')
+new = pl.from_numpy(
+  ohe.fit_transform(cdf[performOn]),
+  schema=ohe.get_feature_names_out(performOn).tolist()
+).cast(pl.Int8)
+ddf = (
+  cdf.hstack(new)
+  .with_columns(
+    pl.when(pl.col("household_income")>=5e4)
+    .then(1)
+    .otherwise(0)
+    .alias("makes_over_50k")
+    .cast(pl.Int8)
+  )
+  .drop("respondentid","email","who_shot_first","gender","household_income","location")
+)
+ddf.show()
+```
+It can then be applied to a few different machine learning models to predict whether a household makes over 50 thousand dollars in a year. A few results can be seen below.
+```{python}
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+import xgboost as xgb
+from sklearn.naive_bayes import GaussianNB
+from sklearn.ensemble import GradientBoostingClassifier
+import warnings
+warnings.filterwarnings('ignore', category=UserWarning)
+X_train, X_test, y_train, y_test = train_test_split(
+  ddf.select(pl.exclude("makes_over_50k")),
+  ddf["makes_over_50k"],
+  test_size=0.2,
+  random_state=0
+)
+forestModel = RandomForestClassifier(n_estimators=100,max_depth=5,random_state=0)
+forestModel.fit(X_train, y_train)
+forestPredict = forestModel.predict(X_test)
+xgbModel = xgb.XGBClassifier(n_estimators=100,learning_rate=0.05,max_depth=5,random_state=0)
+xgbModel.fit(X_train, y_train)
+xgbPredict = xgbModel.predict(X_test)
+NBModel = GaussianNB()
+NBModel.fit(X_train, y_train)
+NBPredict = NBModel.predict(X_test)
+gradientBoostModel = GradientBoostingClassifier(n_estimators=100,learning_rate=0.05,max_depth=5,random_state=0)
+gradientBoostModel.fit(X_train, y_train)
+gradientBoostPredict = gradientBoostModel.predict(X_test)
+
+from sklearn.metrics import accuracy_score
+from sklearn.inspection import permutation_importance
+import warnings
+warnings.filterwarnings('ignore', category=UserWarning)
+modelResults = pl.DataFrame({
+  "Models": ["Random Forest","XGBoost","Naive Bayes","Gradient Boosting"],
+  "Accuracy":[accuracy_score(y_test,forestPredict),accuracy_score(y_test,xgbPredict),accuracy_score(y_test,NBPredict),accuracy_score(y_test,gradientBoostPredict)]
+}).sort(by=["Accuracy"],descending=True).show()
+importances = permutation_importance(forestModel,X_test,y_test,n_repeats=10,random_state=0)
+edf = (
+  pl.DataFrame({
+    "Feature":X_test.columns,
+    "Importance":importances.importances_mean
+  })
+  .sort("Importance", descending=True)
+  .head(10)
+)
+(
+  ggplot(edf,aes(x="Feature",y="Importance"))
+  +geom_bar(stat="identity")
+  +labs(
+    title="Most important features for household income"
+  )
+).show()
+```
+It can be inferred the data provided is not incredibly useful for predicting income. Take a look at the cleansing and ML subpages for more detail.
+
+
+## E&M Simulations
+A cyclotron is a type of particle accelerator that uses magnetic and electric fields to propel charged particles—like protons or ions—outward in a spiral path at high speeds. Shown below is the exact motion an electron would experience when beginning exactly outside of one of the two sections ("Dees"), and slightly to the left. This positioning allows for the highest speed when exiting the cyclotron as seen on the right.
+```{python}
+import numpy as np
+import polars as pl
+from lets_plot import *
+LetsPlot.setup_html()
+
+#modeled after the mathematica notebook
+Bfield = -3.2e-3
+dvoltage = 200
+distance = 0.01
+Efield = -dvoltage/distance
+mass = 9.1093837e-31
+charge = -1.60217663e-19
+c = 2.99792458e7
+velocity = 0
+#initialize lists
+max_steps = 10_000
+x = np.zeros(max_steps)
+y = np.zeros(max_steps)
+volt = np.zeros(max_steps)
+time = np.zeros(max_steps)
+#initilize particle
+volt[0] = dvoltage
+x[0] = -0.01
+y[0] = -0.005
+n = 1
+dt = 1e-7/max_steps
+vx = 0
+vy = 0
+b_in_gap = False
+#begin
+while velocity < c and n < max_steps:
+    uy = vy
+    #do acceleration based on where particle is
+    if abs(y[n - 1]) <= 0.005:
+        if b_in_gap:
+            ax = (charge * vy * Bfield) / mass
+            ay = (charge * (Efield - vx * Bfield)) / mass
+        else:
+            ax = 0
+            ay = (charge * Efield) / mass
+        volt[n] = -Efield * distance
+    else:
+        ax = (charge * vy * Bfield) / mass
+        ay = -(charge * vx * Bfield) / mass
+        volt[n] = 0
+    #Euler-Cromer (dang I've never taken differential equations)
+    vx += ax * dt
+    vy += ay * dt
+    velocity = np.hypot(vx, vy)
+    x[n] = x[n - 1] + vx * dt
+    y[n] = y[n - 1] + vy * dt
+    time[n] = time[n - 1] + dt
+    if uy * vy < 0:
+        Efield *= -1
+    n += 1
+#make df
+df = pl.DataFrame({
+    "x": x[:n],
+    "y": y[:n],
+    "s": time[:n] * 1e9,
+    "Voltage": volt[:n],
+})
+(
+    ggplot(df, aes(x="x", y="y"))
+    +geom_path()
+    +coord_fixed()
+    +labs(
+        title="Electron Trajectory in a Cyclotron",
+        x="x (m)",
+        y="y (m)",
+    )
+).show()
+```
+
+Current flowing through a wire causes very slight magnetic fields surrounding it. That is why most wires are surrounded by plastic-like casing. Below is a visual of what the magnetic field will look like compared to a 5 amp wire going in to the page.
+```{python}
+import numpy as np
+import polars as pl
+from lets_plot import *
+
+LetsPlot.setup_html()
+mewnot = 4 * np.pi * 1e-7
+
+def wiresplot(wires, x_range=(-10, 10), y_range=(-10, 10), title=""):
+    x_df = pl.DataFrame({"x": np.linspace(x_range[0], x_range[1], 25)})
+    y_df = pl.DataFrame({"y": np.linspace(y_range[0], y_range[1], 25)})
+    df = x_df.join(y_df, how="cross").with_columns(
+        Bx=pl.lit(0.0),
+        By=pl.lit(0.0),
+    )
+    for w in wires:
+        dx = pl.col("x") - w["x"]
+        dy = pl.col("y") - w["y"]
+        r2 = dx**2 + dy**2
+        factor = (
+            pl.when(r2 >= 0.25)
+            .then((mewnot * w["I"]) / (2 * np.pi * r2))
+            .otherwise(None)
+        )
+        df = df.with_columns(
+            Bx=pl.col("Bx") + (-w["dir"] * factor * dy),
+            By=pl.col("By") + (w["dir"] * factor * dx),
+        )
+    df = (
+        df.with_columns(
+            B_mag=(pl.col("Bx") ** 2 + pl.col("By") ** 2).sqrt(),
+            angle=pl.arctan2(pl.col("By"), pl.col("Bx")),
+        )
+        .drop_nulls()
+    )
+    wires_df = pl.DataFrame(wires).with_columns(
+        label=pl.when(pl.col("dir") == -1)
+        .then(pl.lit("Into (-z)"))
+        .otherwise(pl.lit("Out (+z)"))
+    )
+    arrow_len = (x_range[1] - x_range[0]) / 32.0
+    return (
+        ggplot(df, aes(x="x", y="y"))
+        + geom_spoke(
+            aes(angle="angle", color="B_mag"),
+            radius=arrow_len,
+            pivot="mid",
+            arrow=arrow(type="closed", length=6, angle=20),
+        )
+        + geom_point(
+            data=wires_df,
+            mapping=aes(x="x", y="y", shape="label"),
+            color="red",
+            size=4,
+        )
+        + scale_color_viridis(name="Magnetic field")
+        + scale_shape_manual(values={"Into (-z)": 4, "Out (+z)": 16}, name="Current")
+        + coord_fixed()
+        + labs(title=title, x="x (m)", y="y (m)")
+        + theme_minimal()
+    )
+
+aplot = wiresplot(
+    wires=[{"x":0,"y":0,"I":5,"dir":-1}],
+    x_range=(-10,10),
+    y_range=(-10,10),
+    title="Magnetic Induction from a Single Wire"
+)
+aplot.show()
+```
