@@ -7,7 +7,7 @@ Computer & ML Engineer, Salesman.
 
 <div id="webaddress">
 <a href="jrwendt2004@gmail.com">jrwendt2004@gmail.com</a>
-| <a href="http://en.wikipedia.org/wiki/Isaac_Newton">My wikipedia page</a>
+| <a href="https://www.linkedin.com/in/johnwendt04/">My LinkedIn</a>
 </div>
 
 
